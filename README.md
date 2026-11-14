@@ -3,20 +3,20 @@
 ```ini
 [stats]
 stars-earned = 31
-commits = 2800
+commits = 2808
 gists = 4
 repositories = 65
 repositories-contributed-to = 7
 
 [languages]
-"Python" = 30.8%
-"Lua" = 15.3%
+"Python" = 31%
+"Lua" = 15.2%
 "TypeScript" = 15%
-"Vue" = 8.9%
+"Vue" = 8.8%
 "JavaScript" = 7.3%
-"HTML" = 5.7%
+"HTML" = 5.6%
 "Shell" = 4.6%
-"Other" = 12.1%
+"Other" = 12%
 ```
 
 <!--
