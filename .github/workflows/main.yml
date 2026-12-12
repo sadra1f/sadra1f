@@ -1,26 +1,51 @@
+name: Update profile README
+
 on:
   schedule:
-    - cron: "0 0 * * 6" # every saturday at 00:00
+    - cron: "0 0 * * 6" # Saturdays at 00:00 UTC
   push:
     branches:
       - main
+
+concurrency:
+  group: profile-readme-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   publish:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
+
+      - name: Check out profile stats generator
+        uses: actions/checkout@v7
         with:
-          fetch-depth: 0
+          repository: teoxoy/profile-readme-stats
+          ref: 4a361a0170c8cf074cac95ba69e70023a962f573 # v3
+          path: .profile-readme-stats
+          persist-credentials: false
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '26'
+
       - name: Generate README.md
-        uses: teoxoy/profile-readme-stats@v3
-        with:
-          token: ${{ secrets.USER_TOKEN }}
+        env:
+          INPUT_TOKEN: ${{ secrets.USER_TOKEN }}
+          INPUT_TEMPLATE: ./TEMPLATE.md
+          INPUT_README: ./README.md
+        run: node .profile-readme-stats/dist/index.js
+
       - name: Update README.md
         run: |
-          if [[ "$(git status --porcelain)" != "" ]]; then
-          git config user.name github-actions[bot]
-          git config user.email 41898282+github-actions[bot]@users.noreply.github.com
-          git add .
-          git commit -m "Update README"
-          git push
+          git add -- README.md
+          if git diff --cached --quiet -- README.md; then
+            exit 0
           fi
+
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'Update README' -- README.md
+          git push
